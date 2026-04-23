@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Patio Trasero</title>
+    <style>
+        /* Estilo general gótico vertical */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            color: #d4d4d4;
+            font-family: 'Times New Roman', Times, serif;
+            overflow: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+        }
+
+        /* Contenedor principal con la imagen vertical */
+        #pantalla-juego {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background-image: url('image_17dc69.jpg');
+            background-size: cover;
+            background-position: center;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: repeat(5, 1fr);
+        }
+
+        /* Zonas táctiles invisibles */
+        .zona-tap {
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            background: rgba(0, 0, 0, 0); 
+            border: none;
+            outline: none;
+        }
+
+        /* El Modal de la prueba */
+        #modal-prueba {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.97);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 25px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        .modal-contenido {
+            max-width: 450px;
+            border-top: 1px solid #444;
+            border-bottom: 1px solid #444;
+            padding: 60px 20px;
+            background: transparent;
+            position: relative;
+        }
+
+        #titulo-prueba {
+            color: #8b0000;
+            font-size: 2.8rem;
+            margin: 0 0 20px 0;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-weight: normal;
+        }
+
+        #frase-animo {
+            font-size: 1.5rem;
+            line-height: 1.4;
+            margin-bottom: 50px;
+            color: #888;
+            font-style: italic;
+        }
+
+        /* Botón de regreso minimalista */
+        .btn-regresar {
+            background: transparent;
+            color: #444;
+            border: 1px solid #333;
+            padding: 12px 45px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.5s;
+            letter-spacing: 5px;
+        }
+
+        .btn-regresar:active {
+            color: #8b0000;
+            border-color: #8b0000;
+        }
+
+        /* Contenedor de Engranajes (Loader) */
+        #loader {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 200;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .engranajes-container {
+            position: relative;
+            width: 100px;
+            height: 100px;
+        }
+
+        .engranaje {
+            position: absolute;
+            fill: #222;
+            animation: girar 5s linear infinite;
+        }
+
+        .engranaje.grande {
+            width: 70px;
+            height: 70px;
+            top: 0;
+            left: 0;
+        }
+
+        .engranaje.pequeno {
+            width: 45px;
+            height: 45px;
+            bottom: 5px;
+            right: 5px;
+            animation-direction: reverse;
+            animation-duration: 3s;
+            fill: #111;
+        }
+
+        @keyframes girar {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .texto-carga {
+            margin-top: 25px;
+            color: #1a1a1a;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            font-size: 0.6rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="pantalla-juego">
+        <div class="zona-tap" onclick="activarPrueba()"></div>
+        <div class="zona-tap" onclick="activarPrueba()"></div>
+        <div class="zona-tap" onclick="activarPrueba()"></div>
+        <div class="zona-tap" onclick="activarPrueba()"></div>
+        <div class="zona-tap" onclick="activarPrueba()"></div>
+        <div class="zona-tap" onclick="activarPrueba()"></div>
+        <div class="zona-tap" onclick="activarPrueba()"></div>
+        <div class="zona-tap" onclick="activarPrueba()"></div>
+        <div class="zona-tap" onclick="activarPrueba()"></div>
+        <div class="zona-tap" onclick="activarPrueba()"></div>
+    </div>
+
+    <!-- Loader de engranajes -->
+    <div id="loader">
+        <div class="engranajes-container">
+            <svg class="engranaje grande" viewBox="0 0 24 24">
+                <path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z" />
+            </svg>
+            <svg class="engranaje pequeno" viewBox="0 0 24 24">
+                <path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z" />
+            </svg>
+        </div>
+        <div class="texto-carga">MECANISMO ACTIVO</div>
+    </div>
+
+    <div id="modal-prueba">
+        <div class="modal-contenido">
+            <h2 id="titulo-prueba">Prueba</h2>
+            <p id="frase-animo">¡Ánimo!</p>
+            <button class="btn-regresar" onclick="cerrarModal()">Volver</button>
+        </div>
+    </div>
+
+    <script>
+        const listadoPruebas = [
+            { titulo: "Saltar a la comba", animo: "¡Mantén el pulso y el ritmo!" },
+            { titulo: "Coserse con lana", animo: "¡Tú puedes con este tejido!" },
+            { titulo: "Tres en raya", animo: "¡Piensa rápido y vencerás!" },
+            { titulo: "Carrera en minibicis", animo: "¡Pedalea con todas tus fuerzas!" },
+            { titulo: "El pañuelo", animo: "¡Sé más veloz que la sombra!" },
+            { titulo: "Partes del cuerpo", animo: "¡Resiste, el equilibrio es tuyo!" },
+            { titulo: "Salva tu globo", animo: "¡No dejes que toque el suelo!" },
+            { titulo: "Tira y afloja", animo: "¡Tira con el corazón!" },
+            { titulo: "El escondite inglés", animo: "¡Conviértete en estatua!" },
+            { titulo: "La rayuela", animo: "¡Vuela sobre las piedras!" }
+        ];
+
+        let contadorOrden = 0;
+
+        function activarPrueba() {
+            if (contadorOrden >= listadoPruebas.length) return;
+
+            const loader = document.getElementById('loader');
+            loader.style.display = 'flex';
+
+            setTimeout(() => {
+                const pruebaActual = listadoPruebas[contadorOrden];
+                
+                document.getElementById('titulo-prueba').innerText = pruebaActual.titulo;
+                document.getElementById('frase-animo').innerText = pruebaActual.animo;
+
+                loader.style.display = 'none';
+                document.getElementById('modal-prueba').style.display = 'flex';
+                
+                contadorOrden++; 
+            }, 1000);
+        }
+
+        function cerrarModal() {
+            document.getElementById('modal-prueba').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
